@@ -12,7 +12,8 @@ def date_label(day):
 STYLE = '''
 QWidget { background:#202124; color:#f3f4f5; font-family:'Segoe UI'; font-size:13px; }
 QLabel#muted { color:#afb3bb; font-size:12px; }
-QLabel#clock { font-size:48px; font-weight:500; }
+QLabel#clock { font-size:48px; font-weight:500; color:#eba36c; }
+QLabel#previewClock { font-size:15px; font-weight:600; color:#eba36c; }
 QLabel#brand { font-size:15px; font-weight:600; }
 QComboBox, QPushButton { background:#292b30; border:1px solid #41444b; border-radius:8px; padding:6px 10px; }
 QComboBox QAbstractItemView { background:#292b30; selection-background-color:#55504a; }
@@ -169,6 +170,7 @@ class TrayPreview(QWidget):
         layout.setContentsMargins(16, 12, 16, 12)
         self.heading = QLabel()
         self.detail = QLabel()
+        self.detail.setObjectName('previewClock')
         self.detail.setWordWrap(True)
         self.timeline = Timeline(compact=True)
         self.tomorrow = QLabel()
