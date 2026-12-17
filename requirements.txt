@@ -1,0 +1,4 @@
+pydantic>=2.6,<3
+PySide6-Essentials>=6.8,<7
+httpx>=0.26,<1
+tzdata

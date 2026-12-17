@@ -1,0 +1,13 @@
+[project]
+name = "blackout-watch"
+version = "0.1.0"
+description = "A small Lviv outage schedule viewer for the Windows tray"
+requires-python = ">=3.12"
+dependencies = ["pydantic>=2.6,<3", "PySide6-Essentials>=6.8,<7", "httpx>=0.26,<1", "tzdata"]
+
+[project.optional-dependencies]
+test = ["pytest>=8,<10"]
+
+[tool.pytest.ini_options]
+pythonpath = ["src"]
+testpaths = ["tests"]

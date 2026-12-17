@@ -1,0 +1,26 @@
+BLACKOUT WATCH - WINDOWS QUICK START
+
+1. Open this folder in File Explorer.
+2. Double-click Start.cmd.
+3. Find the yellow lightning icon beside the Windows clock.
+   If it is hidden, click the ^ arrow to show hidden tray icons.
+4. Click the lightning icon to open the schedule window.
+5. Select your Lviv-region queue, for example 1.1 or 1.2.
+
+Closing the window keeps the app running in the tray.
+Right-click the lightning icon and choose Quit to stop it.
+Refresh requests updated data; automatic checks run every five minutes.
+
+The small indicator is green for scheduled power, orange for a scheduled
+outage, and grey for unknown, stale, or demo data.
+
+Start.cmd requests REAL data from Lvivoblenergo. The live integration still
+needs verification on an unrestricted connection. If data is unavailable,
+open the official site using the button in the app.
+
+Start Demo.cmd opens clearly labeled SAMPLE data for interface testing.
+It is not the actual outage schedule.
+
+This TXT file is an instruction sheet. Start.cmd launches the app.
+Keep the .venv folder with the project; it contains the Python runtime
+environment and installed dependencies needed by the launchers.
