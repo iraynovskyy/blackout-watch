@@ -4,9 +4,9 @@ The main window and tray preview show today's schedule and a second row for tomo
 
 ## Quiet card interface
 
-![Main window showing queue 5-1, the outage countdown, and today's schedule](quiet-card-preview.png)
+![Main window with orange countdown and schedules for today and tomorrow](blackout-window-two-days.png)
 
-![Tray preview showing the countdown and half-hour schedule](quiet-tray-preview.png)
+![Tray preview with orange countdown and two daily schedules](blackout-tray-two-days.png)
 
 Screenshots use demo data.
 
