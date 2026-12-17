@@ -271,7 +271,10 @@ class Controller(QObject):
         self.window.render_days(snapshot, self.selected_queue, now.date())
         prefix = "ДЕМО · " if self.demo_mode else "Збережені дані · " if uncertain else ""
         self.preview.heading.setText(f"{prefix}Черга {self.selected_queue.replace('.', '-')}")
-        self.preview.detail.setText(f"{self.window.action.text()} {self.window.countdown.text()}")
+        self.preview.detail.setText(
+            f'{self.window.action.text()} <span style="color:#eba36c; font-weight:600">'
+            f'{self.window.countdown.text()}</span>'
+        )
         self.preview.set_days(day, tomorrow)
         self.preview.updated.setText(self.window.freshness.text())
         if self.tray:

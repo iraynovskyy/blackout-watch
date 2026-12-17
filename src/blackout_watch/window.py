@@ -170,7 +170,7 @@ class TrayPreview(QWidget):
         layout.setContentsMargins(16, 12, 16, 12)
         self.heading = QLabel()
         self.detail = QLabel()
-        self.detail.setObjectName('previewClock')
+        self.detail.setTextFormat(Qt.TextFormat.RichText)
         self.detail.setWordWrap(True)
         self.timeline = Timeline(compact=True)
         self.tomorrow = QLabel()
