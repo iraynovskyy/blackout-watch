@@ -127,6 +127,10 @@ class Window(QWidget):
         layout.addWidget(self.today)
         self.timeline = Timeline()
         layout.addWidget(self.timeline)
+        self.tomorrow = QLabel()
+        layout.addWidget(self.tomorrow)
+        self.tomorrow_timeline = Timeline()
+        layout.addWidget(self.tomorrow_timeline)
         legend = QLabel('<span style="color:#eba36c">■</span> Відключення &nbsp; <span style="color:#afb3bb">■</span> Світло є · 30 хв / поділка')
         legend.setObjectName('muted')
         layout.addWidget(legend)
@@ -139,6 +143,13 @@ class Window(QWidget):
         self.today.setText(f'Сьогодні · {date_label(today)}')
         self.timeline.day = snapshot.day(queue, today) if snapshot else None
         self.timeline.update()
+        next_date = today + timedelta(days=1)
+        next_day = snapshot.day(queue, next_date) if snapshot else None
+        self.tomorrow.setText(f'Завтра · {date_label(next_date)}')
+        self.tomorrow_timeline.day = next_day
+        self.tomorrow.setVisible(next_day is not None)
+        self.tomorrow_timeline.setVisible(next_day is not None)
+        self.tomorrow_timeline.update()
 
     def closeEvent(self, event):
         if self.hide_on_close:
@@ -160,10 +171,22 @@ class TrayPreview(QWidget):
         self.detail = QLabel()
         self.detail.setWordWrap(True)
         self.timeline = Timeline(compact=True)
+        self.tomorrow = QLabel()
+        self.tomorrow_timeline = Timeline(compact=True)
         self.updated = QLabel()
         self.updated.setObjectName('muted')
-        for widget in (self.heading, self.detail, self.timeline, self.updated):
+        for widget in (self.heading, self.detail, self.timeline, self.tomorrow, self.tomorrow_timeline, self.updated):
             layout.addWidget(widget)
+
+    def set_days(self, today, tomorrow):
+        self.timeline.day = today
+        self.timeline.update()
+        self.tomorrow_timeline.day = tomorrow
+        self.tomorrow.setText(f'Завтра · {date_label(tomorrow.date)}' if tomorrow else '')
+        self.tomorrow.setVisible(tomorrow is not None)
+        self.tomorrow_timeline.setVisible(tomorrow is not None)
+        self.tomorrow_timeline.update()
+        self.adjustSize()
 
     def present(self, anchor, screen):
         self.adjustSize()

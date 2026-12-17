@@ -235,13 +235,16 @@ class Controller(QObject):
         uncertain = self.cached or stale
         labels = {"on": "Світло є · за графіком", "off": "Відключення · за графіком", "unknown": "Немає актуального графіка"}
         self.window.status.setText(labels[state.status])
-        if state.next_transition_at:
-            seconds = max(0, int(state.next_transition_at.timestamp() - now.timestamp()))
+        transition = state.next_transition_at
+        if transition is None and state.status == "on" and tomorrow and tomorrow.outages:
+            transition = tomorrow.outages[0].start
+        if transition:
+            seconds = max(0, int(transition.timestamp() - now.timestamp()))
             h, remainder = divmod(seconds, 3600)
             m, s = divmod(remainder, 60)
             self.window.action.setText("Відновлення через" if state.status == "off" else "Наступне відключення через")
             self.window.countdown.setText(f"{h:02}:{m:02}:{s:02}")
-            self.window.status.setText(f"О {state.next_transition_at.astimezone(KYIV):%H:%M} · {labels[state.status]}")
+            self.window.status.setText(f"О {transition.astimezone(KYIV):%H:%M} · {labels[state.status]}")
         else:
             if state.status == "off":
                 message = "Час відновлення поки невідомий"
@@ -269,8 +272,7 @@ class Controller(QObject):
         prefix = "ДЕМО · " if self.demo_mode else "Збережені дані · " if uncertain else ""
         self.preview.heading.setText(f"{prefix}Черга {self.selected_queue.replace('.', '-')}")
         self.preview.detail.setText(f"{self.window.action.text()} {self.window.countdown.text()}")
-        self.preview.timeline.day = day
-        self.preview.timeline.update()
+        self.preview.set_days(day, tomorrow)
         self.preview.updated.setText(self.window.freshness.text())
         if self.tray:
             status = "unknown" if uncertain or self.demo_mode else state.status

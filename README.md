@@ -1,5 +1,7 @@
 # Blackout Watch
 
+The main window and tray preview show today's schedule and a second row for tomorrow when published. The countdown includes the next day's first outage when today's schedule has no further outages.
+
 ## Quiet card interface
 
 ![Main window showing queue 5-1, the outage countdown, and today's schedule](quiet-card-preview.png)

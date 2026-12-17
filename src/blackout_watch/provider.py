@@ -195,7 +195,10 @@ def demo_snapshot() -> Snapshot:
     days = []
     for offset in (0, 1):
         day = now.date() + timedelta(days=offset)
-        for queue, periods in {"1.1": ((10, 13.5), (17, 20)), "5.1": ((6, 9), (14, 17))}.items():
+        schedules = ({"1.1": ((10, 13.5), (17, 20)), "5.1": ((6, 9), (14, 17))}
+                     if offset == 0 else
+                     {"1.1": ((2, 5), (16, 19)), "5.1": ((1, 4), (11.5, 14.5), (20, 22))})
+        for queue, periods in schedules.items():
             intervals = []
             for start, end in periods:
                 intervals.append(Outage(
