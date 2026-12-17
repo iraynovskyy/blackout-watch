@@ -5,4 +5,4 @@ if not exist ".venv\Scripts\pythonw.exe" (
     pause
     exit /b 1
 )
-start "" ".venv\Scripts\pythonw.exe" "run.py" --tray
+start "" ".venv\Scripts\pythonw.exe" "run.py"
