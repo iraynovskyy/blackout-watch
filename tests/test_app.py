@@ -24,6 +24,15 @@ def test_demo_selection_hide_and_cache_isolation(qt, tmp_path):
     assert controller.window.timeline.day.queue == "5.1"
     assert controller.window.timeline.slot_off(12) is True
     assert controller.preview.timeline.day == controller.window.timeline.day
+    assert not controller.window.timeline.circular
+    controller.window.set_chart_mode(True)
+    assert controller.window.timeline.circular
+    assert controller.window.tomorrow_timeline.circular
+    assert not controller.preview.timeline.circular
+    assert "Є світло 18 год 00 хв" in controller.window.today_totals.text()
+    controller.window.grab()
+    controller.window.set_chart_mode(False)
+    assert not controller.window.timeline.circular
     assert not (tmp_path / "cache.json").exists()
     controller.window.hide_on_close = True
     controller.window.close()

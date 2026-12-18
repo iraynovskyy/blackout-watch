@@ -4,7 +4,9 @@ The main window and tray preview show today's schedule and a second row for tomo
 
 ## Quiet card interface
 
-![Main window with orange countdown and schedules for today and tomorrow](blackout-window-two-days.png)
+![Default segmented scale with current time and daily totals](blackout-window-scale.png)
+
+![Circular view with the same half-hour segments and daily totals](blackout-window-circle.png)
 
 ![Tray preview with queue buttons, an orange countdown, and two daily schedules](blackout-tray-queue-selector.png)
 

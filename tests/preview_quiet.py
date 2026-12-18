@@ -20,6 +20,12 @@ controller.window.queue.setCurrentText('5-1')
 controller.window.show()
 controller.preview.show()
 qt.processEvents()
-controller.window.grab().save('blackout-window-two-days.png')
+controller.window.grab().save('blackout-window-scale.png')
 controller.preview.grab().save('blackout-tray-queue-selector.png')
+controller.window.set_chart_mode(True)
+for button in controller.window.findChildren(window.QPushButton, 'chartMode'):
+    if button.text() == 'Коло':
+        button.setChecked(True)
+qt.processEvents()
+controller.window.grab().save('blackout-window-circle.png')
 controller.shutdown()
