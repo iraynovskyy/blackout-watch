@@ -6,7 +6,9 @@ The main window and tray preview show today's schedule and a second row for tomo
 
 ![Main window with orange countdown and schedules for today and tomorrow](blackout-window-two-days.png)
 
-![Tray preview with orange countdown and two daily schedules](blackout-tray-two-days.png)
+![Tray preview with queue buttons, an orange countdown, and two daily schedules](blackout-tray-queue-selector.png)
+
+Click either queue in the tray preview to switch schedules. The active queue is highlighted in orange.
 
 Screenshots use demo data.
 

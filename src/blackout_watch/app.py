@@ -5,7 +5,7 @@ from datetime import timedelta
 from pathlib import Path
 
 from PySide6.QtCore import QObject, QPoint, QRunnable, QThreadPool, QTimer, QUrl, QStandardPaths, QLockFile, Signal, Slot
-from PySide6.QtGui import QColor, QCursor, QDesktopServices, QIcon, QPainter, QPixmap, QPolygon
+from PySide6.QtGui import QColor, QCursor, QDesktopServices, QIcon, QPainter, QPen, QPixmap, QPolygon
 from PySide6.QtWidgets import QApplication, QMenu, QMessageBox, QSystemTrayIcon
 
 from .models import KYIV, evaluate, now_kyiv, validate_revision
@@ -14,20 +14,22 @@ from .storage import load_queue, load_snapshot, save_queue, save_snapshot
 from .window import Window, TrayPreview, date_label
 
 
-def make_icon(color):
+def make_icon(color, crossed=False):
     image = QPixmap(32, 32)
     image.fill(QColor("transparent"))
     painter = QPainter(image)
     painter.setRenderHint(QPainter.RenderHint.Antialiasing)
-    painter.setBrush(QColor("#ffd166"))
-    painter.setPen(QColor("#ffd166"))
+    painter.setBrush(QColor(color))
+    painter.setPen(QColor(color))
     painter.drawPolygon(QPolygon([
         QPoint(19, 2), QPoint(5, 18), QPoint(13, 18),
         QPoint(10, 30), QPoint(26, 12), QPoint(17, 12),
     ]))
-    painter.setBrush(QColor(color))
-    painter.setPen(QColor("#131c2b"))
-    painter.drawEllipse(23, 23, 8, 8)
+    if crossed:
+        painter.setPen(QPen(QColor("#202124"), 6))
+        painter.drawLine(5, 5, 27, 27)
+        painter.setPen(QPen(QColor("#d7dce2"), 3))
+        painter.drawLine(5, 5, 27, 27)
     painter.end()
     return QIcon(image)
 
@@ -77,11 +79,18 @@ class Controller(QObject):
         self.window.demo.setChecked(demo)
         self.window.demo.toggled.connect(self.change_mode)
         self.window.queue.currentTextChanged.connect(self.select_queue)
+        self.preview.queue_requested.connect(self.window.queue.setCurrentText)
         self.window.refresh_requested.connect(self.refresh)
         self.window.source_requested.connect(lambda: QDesktopServices.openUrl(QUrl(SOURCE)))
         self.window.quit_requested.connect(qt.quit)
         self.tray = None
-        self.icons = {"on": make_icon("#39b487"), "off": make_icon("#eb896d"), "unknown": make_icon("#8391a8")}
+        self.icons = {
+            "on": make_icon("#ffd166"),
+            "soon": make_icon("#ff943d"),
+            "imminent": make_icon("#ff4747"),
+            "off": make_icon("#aab2bd", crossed=True),
+            "unknown": make_icon("#8391a8"),
+        }
         self.window.setWindowIcon(self.icons["unknown"])
         if tray_enabled and QSystemTrayIcon.isSystemTrayAvailable():
             self.tray = QSystemTrayIcon(self.icons["unknown"], self)
@@ -270,7 +279,7 @@ class Controller(QObject):
         self.window.freshness.setToolTip(f"Перевірено о {snapshot.fetched_at.astimezone(KYIV):%H:%M} · Київський час" if snapshot else "")
         self.window.render_days(snapshot, self.selected_queue, now.date())
         prefix = "ДЕМО · " if self.demo_mode else "Збережені дані · " if uncertain else ""
-        self.preview.heading.setText(f"{prefix}Черга {self.selected_queue.replace('.', '-')}")
+        self.preview.set_queue(self.selected_queue.replace(".", "-"), prefix)
         self.preview.detail.setText(
             f'{self.window.action.text()} <span style="color:#eba36c; font-weight:600">'
             f'{self.window.countdown.text()}</span>'
@@ -278,7 +287,13 @@ class Controller(QObject):
         self.preview.set_days(day, tomorrow)
         self.preview.updated.setText(self.window.freshness.text())
         if self.tray:
-            status = "unknown" if uncertain or self.demo_mode else state.status
+            status = state.status
+            if status == "on" and transition:
+                remaining = transition.timestamp() - now.timestamp()
+                if remaining <= 15 * 60:
+                    status = "imminent"
+                elif remaining <= 60 * 60:
+                    status = "soon"
             self.tray.setIcon(self.icons[status])
             self.tray.setToolTip("")
 

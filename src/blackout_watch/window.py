@@ -161,14 +161,34 @@ class Window(QWidget):
             event.accept()
 
 class TrayPreview(QWidget):
+    queue_requested = Signal(str)
+
     def __init__(self):
-        super().__init__(None, Qt.WindowType.ToolTip | Qt.WindowType.FramelessWindowHint)
+        super().__init__(None, Qt.WindowType.Tool | Qt.WindowType.FramelessWindowHint
+                         | Qt.WindowType.WindowStaysOnTopHint)
         self.setAttribute(Qt.WidgetAttribute.WA_ShowWithoutActivating)
         self.setStyleSheet(STYLE)
         self.setFixedWidth(340)
         layout = QVBoxLayout(self)
         layout.setContentsMargins(16, 12, 16, 12)
         self.heading = QLabel()
+        header = QHBoxLayout()
+        header.addWidget(self.heading)
+        header.addStretch()
+        self.queue_buttons = {}
+        for queue in ('1-1', '5-1'):
+            button = QPushButton(queue)
+            button.setCheckable(True)
+            button.setAutoExclusive(True)
+            button.setObjectName('previewQueue')
+            button.setStyleSheet(
+                'QPushButton#previewQueue:checked { color:#ffc497; background:#473329; '
+                'border-color:#a6714b; font-weight:600; }'
+            )
+            button.clicked.connect(lambda checked, value=queue: self.queue_requested.emit(value))
+            self.queue_buttons[queue] = button
+            header.addWidget(button)
+        layout.addLayout(header)
         self.detail = QLabel()
         self.detail.setTextFormat(Qt.TextFormat.RichText)
         self.detail.setWordWrap(True)
@@ -177,8 +197,13 @@ class TrayPreview(QWidget):
         self.tomorrow_timeline = Timeline(compact=True)
         self.updated = QLabel()
         self.updated.setObjectName('muted')
-        for widget in (self.heading, self.detail, self.timeline, self.tomorrow, self.tomorrow_timeline, self.updated):
+        for widget in (self.detail, self.timeline, self.tomorrow, self.tomorrow_timeline, self.updated):
             layout.addWidget(widget)
+
+    def set_queue(self, queue, prefix):
+        self.heading.setText(f'{prefix}Черга')
+        for value, button in self.queue_buttons.items():
+            button.setChecked(value == queue)
 
     def set_days(self, today, tomorrow):
         self.timeline.day = today
